@@ -1,0 +1,67 @@
+export const projects = [
+  {
+    id: '01',
+    title: 'Brygo Barangay Portal',
+    year: '2026',
+    description:
+      'Placeholder description for the Brygo Barangay Portal. Replace it with a short summary of the problem this project solves, its key features, and your role.',
+    technologies: ['Next.js', 'Tailwind CSS', 'Node.js', 'MySQL'],
+    status: 'Completed',
+    githubUrl: '#',
+    liveUrl: '#',
+    coverImage: '/images/projects/project-1.jpg',
+    gallery: ['/images/projects/project-1-gallery-1.jpg', '/images/projects/project-1-gallery-2.jpg'],
+  },
+  {
+    id: '02',
+    title: 'Food Ordering System',
+    year: '2025',
+    description:
+      'Placeholder description for the Food Ordering System. Replace it with the core workflow, the main features, and the technologies you used.',
+    technologies: ['React', 'Express', 'MySQL'],
+    status: 'Completed',
+    githubUrl: '#',
+    liveUrl: '#',
+    coverImage: '/images/projects/project-2.jpg',
+    gallery: ['/images/projects/project-2-gallery-1.jpg', '/images/projects/project-2-gallery-2.jpg'],
+  },
+  {
+    id: '03',
+    title: 'TaskFlow AI',
+    year: '2026',
+    description:
+      'Placeholder description for TaskFlow AI. Replace it with how AI helps organize tasks and what makes the experience useful day to day.',
+    technologies: ['Next.js', 'AI SDK', 'PostgreSQL'],
+    status: 'In Progress',
+    githubUrl: '#',
+    liveUrl: '#',
+    coverImage: '/images/projects/project-3.jpg',
+    gallery: ['/images/projects/project-3-gallery-1.jpg', '/images/projects/project-3-gallery-2.jpg'],
+  },
+  {
+    id: '04',
+    title: 'Network Monitoring Dashboard',
+    year: '',
+    description:
+      'Placeholder description for the Network Monitoring Dashboard. Replace it with the metrics it tracks and how it surfaces problems.',
+    technologies: ['React', 'Node.js', 'Chart.js'],
+    status: 'In Progress',
+    githubUrl: '#',
+    liveUrl: '#',
+    coverImage: '/images/projects/project-4.jpg',
+    gallery: ['/images/projects/project-4-gallery-1.jpg', '/images/projects/project-4-gallery-2.jpg'],
+  },
+  {
+    id: '05',
+    title: 'Personal Finance Tracker',
+    year: '',
+    description:
+      'Placeholder description for the Personal Finance Tracker. Replace it with the budgeting features and insights it provides.',
+    technologies: ['React', 'Tailwind CSS', 'PHP'],
+    status: 'Planned',
+    githubUrl: '#',
+    liveUrl: '#',
+    coverImage: '/images/projects/project-5.jpg',
+    gallery: ['/images/projects/project-5-gallery-1.jpg', '/images/projects/project-5-gallery-2.jpg'],
+  },
+]

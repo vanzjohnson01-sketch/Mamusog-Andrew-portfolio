@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@import '../styles/animations.css';
+@import '../styles/cursor.css';
+
+@theme inline {
+  --color-background: #080808;
+  --color-surface: #0e0e0e;
+  --color-foreground: #f1eee5;
+  --color-muted: #888782;
+  --color-accent: #cf2418;
+  --color-border: rgba(241, 238, 229, 0.1);
+  --color-hover: rgba(241, 238, 229, 0.04);
+  --font-display: var(--font-bebas), 'Bebas Neue', Impact, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 6rem;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    color-scheme: dark;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+}
