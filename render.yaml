@@ -1,7 +1,5 @@
 services:
-  - type: web
+  - type: static
     name: lizandro-mamusog-portfolio
-    runtime: node
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
-    healthCheckPath: /
+    buildCommand: npm run build
+    staticPublishPath: ./dist

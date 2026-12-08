@@ -2,6 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   distDir: 'dist',
+  output: 'export',
   images: {
     unoptimized: true,
   },
