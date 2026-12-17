@@ -14,9 +14,12 @@ export function useLenisInstance() {
 
 export default function Providers({ children }) {
   const [lenisInstance, setLenisInstance] = useState(null)
+  const [reducedMotionMode, setReducedMotionMode] = useState('never')
   const pathname = usePathname()
 
   useEffect(() => {
+    setReducedMotionMode('user')
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
 
     const lenis = createLenis()
@@ -46,7 +49,7 @@ export default function Providers({ children }) {
 
   return (
     <LenisContext.Provider value={lenisInstance}>
-      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+      <MotionConfig reducedMotion={reducedMotionMode}>{children}</MotionConfig>
     </LenisContext.Provider>
   )
 }
