@@ -3,6 +3,7 @@ services:
     name: lizandro-mamusog-portfolio
     runtime: static
     branch: main
+    autoDeploy: true
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     envVars:
