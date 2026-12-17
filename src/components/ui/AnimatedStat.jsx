@@ -15,7 +15,7 @@ export default function AnimatedStat({ value, suffix = '', label }) {
     if (!isInView) return undefined
 
     const controls = animate(count, value, {
-      duration: shouldReduceMotion ? 0 : 0.8,
+      duration: shouldReduceMotion ? 0 : 0.9,
       ease: easeOutExpo,
     })
     return () => controls.stop()
@@ -23,11 +23,11 @@ export default function AnimatedStat({ value, suffix = '', label }) {
 
   return (
     <div ref={ref}>
-      <p className="font-display text-5xl leading-none tabular-nums md:text-8xl">
+      <p className="font-display text-4xl leading-none tabular-nums text-foreground sm:text-5xl">
         <motion.span>{displayValue}</motion.span>
-        {suffix}
+        <span className="text-accent">{suffix}</span>
       </p>
-      <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{label}</p>
+      <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{label}</p>
     </div>
   )
 }

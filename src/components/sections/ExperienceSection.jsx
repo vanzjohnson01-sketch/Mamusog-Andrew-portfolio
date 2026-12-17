@@ -1,41 +1,71 @@
 import FadeIn from '@/components/animations/FadeIn'
+import Badge from '@/components/ui/Badge'
+import SectionTitle from '@/components/ui/SectionTitle'
+import SpotlightCard from '@/components/ui/SpotlightCard'
 import { experienceEntries } from '@/data/experienceData'
 
 export default function ExperienceSection() {
   return (
-    <section id="experience" aria-labelledby="experience-title" className="px-6 py-24 md:px-24 md:py-36">
-      <div className="grid gap-12 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-24">
-        <div className="md:sticky md:top-32 md:self-start">
-          <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-accent">Experience / 02</p>
-          <h2 id="experience-title" className="mt-8 font-display text-[clamp(3.75rem,7vw,7rem)] uppercase leading-[0.84]">
-            <span className="block">Building</span>
-            <span className="block text-foreground/35">Momentum.</span>
-          </h2>
-        </div>
+    <section
+      id="experience"
+      aria-labelledby="experience-title"
+      className="relative border-b border-border px-6 py-24 sm:px-10 md:px-16 md:py-36 lg:px-24"
+    >
+      <div className="mx-auto max-w-[84rem]">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-20">
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <SectionTitle
+              id="experience-title"
+              eyebrow="Experience / 02"
+              lines={['BUILDING', 'MOMENTUM.']}
+              description="A progressive trajectory from core web fundamentals to designing and shipping modern full-stack architectures."
+            />
+          </div>
 
-        <div>
-          <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.3em] text-muted">History</p>
-          <ol className="border-t border-border">
-            {experienceEntries.map((entry, index) => (
-              <li key={entry.id} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-5 border-b border-border py-7 md:grid-cols-[5.5rem_minmax(0,1fr)] md:gap-8 md:py-9">
-                <span className="pt-1 font-display text-2xl uppercase leading-none text-accent md:text-3xl">{entry.marker}</span>
-                <FadeIn direction="up" delay={index * 0.06}>
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                    <h3 className="text-lg font-semibold text-foreground md:text-xl">{entry.title}</h3>
-                    <span className="font-mono text-xs text-muted">{entry.year}</span>
-                  </div>
-                  <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted md:text-base">{entry.description}</p>
-                  <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-                    {entry.technologies.map((technology) => (
-                      <li key={technology} className="font-mono text-[10px] uppercase tracking-[0.12em] text-foreground/65">
-                        {technology}
-                      </li>
-                    ))}
-                  </ul>
-                </FadeIn>
-              </li>
-            ))}
-          </ol>
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="absolute bottom-8 left-[1.15rem] top-8 hidden w-px bg-gradient-to-b from-accent via-border-strong to-transparent sm:block"
+            />
+            <ol className="space-y-5">
+              {experienceEntries.map((entry, index) => (
+                <li key={entry.id} className="relative sm:pl-12">
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-3 top-7 hidden size-3 rounded-full border-2 border-accent bg-background shadow-[0_0_12px_rgba(225,39,32,0.75)] sm:block"
+                  />
+                  <FadeIn direction="blur-up" delay={index * 0.08}>
+                    <SpotlightCard className="p-6 sm:p-7">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="font-display text-3xl uppercase leading-none text-accent">
+                            {entry.marker}
+                          </span>
+                          <Badge>{entry.role}</Badge>
+                        </div>
+                        <span className="font-mono text-xs text-muted">{entry.year}</span>
+                      </div>
+
+                      <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+                        {entry.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted sm:text-base">
+                        {entry.description}
+                      </p>
+
+                      <ul className="mt-5 flex flex-wrap gap-2">
+                        {entry.technologies.map((technology) => (
+                          <li key={technology}>
+                            <Badge>{technology}</Badge>
+                          </li>
+                        ))}
+                      </ul>
+                    </SpotlightCard>
+                  </FadeIn>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </div>
     </section>

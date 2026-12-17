@@ -10,10 +10,10 @@
 
 @keyframes hero-portrait-drift {
   from {
-    transform: scale(1.04) translate3d(0, 0, 0);
+    transform: scale(1.03) translate3d(0, 0, 0);
   }
   to {
-    transform: scale(1.12) translate3d(0, -1.5%, 0);
+    transform: scale(1.1) translate3d(0, -1.2%, 0);
   }
 }
 
@@ -21,9 +21,11 @@
   0%,
   100% {
     transform: scaleY(0.25);
+    opacity: 0.45;
   }
   50% {
     transform: scaleY(1);
+    opacity: 1;
   }
 }
 
@@ -36,27 +38,40 @@
   }
 }
 
-@keyframes loading-screen-exit {
-  to {
-    transform: translate3d(0, -100%, 0);
-    visibility: hidden;
+@keyframes shimmer-sweep {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
   }
 }
 
-@keyframes loading-bar-grow {
-  to {
-    transform: scaleX(1);
+@keyframes gps-ping {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.85;
   }
-}
-
-@keyframes loading-mark-rise {
-  from {
+  80%,
+  100% {
+    transform: scale(2.5);
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
   }
+}
+
+@keyframes route-dash {
   to {
-    opacity: 1;
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes float-gentle {
+  0%,
+  100% {
     transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
   }
 }
 
@@ -66,8 +81,8 @@
 }
 
 .hero-portrait-drift {
-  transform-origin: center 70%;
-  animation: hero-portrait-drift 22s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+  transform-origin: center 65%;
+  animation: hero-portrait-drift 20s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
   will-change: transform;
 }
 
@@ -77,35 +92,121 @@
 
 .marquee-track {
   will-change: transform;
-  animation: marquee-scroll 32s linear infinite;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(244, 242, 236, 0.045);
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(244, 242, 236, 0.08) 50%,
+    transparent 100%
+  );
+  animation: shimmer-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
 }
 
 .grain::after {
   content: '';
   position: absolute;
   inset: 0;
-  opacity: 0.07;
+  opacity: 0.055;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.loading-screen {
-  animation: loading-screen-exit 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.4s forwards;
+/* Custom Leaflet animated markers */
+.venue-marker-wrapper {
+  background: transparent !important;
+  border: none !important;
 }
 
-.loading-bar {
-  transform: scaleX(0);
-  transform-origin: left;
-  animation: loading-bar-grow 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.venue-pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: rgba(12, 12, 16, 0.94);
+  border: 1.5px solid rgba(244, 242, 236, 0.35);
+  color: #f4f2ec;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease;
+  cursor: pointer;
 }
 
-.loading-mark {
-  animation: loading-mark-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+.venue-pin:hover {
+  transform: scale(1.14) translateY(-2px);
+  border-color: #e12720;
+}
+
+.venue-pin.is-active {
+  background: #e12720;
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: scale(1.18);
+  box-shadow:
+    0 0 0 6px rgba(225, 39, 32, 0.22),
+    0 12px 30px rgba(225, 39, 32, 0.45);
+}
+
+.venue-pin-pulse {
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(225, 39, 32, 0.7);
+  animation: gps-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.user-gps-beacon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #38bdf8;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.8);
+}
+
+.user-gps-beacon::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.35);
+  animation: gps-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animated-route-line {
+  animation: route-dash 1.3s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-glow,
-  .marquee-track {
+  .marquee-track,
+  .venue-pin-pulse,
+  .user-gps-beacon::before,
+  .animated-route-line,
+  .skeleton-shimmer::after {
     animation: none;
   }
 
@@ -116,9 +217,5 @@
   .hero-scroll-pulse {
     animation: none;
     transform: scaleY(0.5);
-  }
-
-  .loading-screen {
-    display: none;
   }
 }

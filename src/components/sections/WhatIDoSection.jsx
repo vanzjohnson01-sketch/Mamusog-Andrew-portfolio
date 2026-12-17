@@ -1,41 +1,62 @@
 import { ArrowUpRight } from 'lucide-react'
+import FadeIn from '@/components/animations/FadeIn'
+import SectionTitle from '@/components/ui/SectionTitle'
+import SpotlightCard from '@/components/ui/SpotlightCard'
 import { services } from '@/data/servicesData'
 
 export default function WhatIDoSection() {
   return (
-    <section id="services" aria-labelledby="services-title" className="border-t border-border px-6 py-24 md:px-24 md:py-36">
-      <div className="mb-12 flex items-end justify-between gap-8 md:mb-16">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-accent">Capabilities / 03</p>
-          <h2 id="services-title" className="mt-5 font-display text-[clamp(3.5rem,7vw,7rem)] uppercase leading-[0.84]">
-            What I do
-          </h2>
+    <section
+      id="services"
+      aria-labelledby="services-title"
+      className="relative border-b border-border bg-surface/35 px-6 py-24 sm:px-10 md:px-16 md:py-36 lg:px-24"
+    >
+      <div className="mx-auto max-w-[84rem]">
+        <div className="mb-14 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
+          <SectionTitle
+            id="services-title"
+            eyebrow="Capabilities / 03"
+            lines={['WHAT I DO']}
+          />
+          <FadeIn direction="blur-up" delay={0.1}>
+            <p className="max-w-sm text-sm leading-relaxed text-muted md:pb-2 md:text-right">
+              Thoughtful digital craft—spanning kinetic user interfaces, reliable APIs, and applied AI workflows.
+            </p>
+          </FadeIn>
         </div>
-        <p className="hidden max-w-xs pb-2 text-sm leading-relaxed text-muted md:block">
-          Thoughtful digital work, from the first interaction to the systems running behind it.
-        </p>
+
+        <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {services.map((service, index) => (
+            <li key={service.id}>
+              <FadeIn direction="blur-up" delay={index * 0.06} className="h-full">
+                <SpotlightCard className="group flex h-full flex-col justify-between p-6 transition-transform duration-500 hover:-translate-y-1 sm:p-7">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs tracking-[0.22em] text-accent">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <span className="flex size-9 items-center justify-center rounded-full border border-border bg-background/70 text-muted transition-all duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-white">
+                        <ArrowUpRight
+                          aria-hidden="true"
+                          className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        />
+                      </span>
+                    </div>
+
+                    <h3 className="mt-7 font-display text-4xl uppercase leading-[0.92] tracking-tight text-foreground transition-colors duration-300 group-hover:text-white sm:text-5xl">
+                      {service.title}
+                    </h3>
+                  </div>
+
+                  <p className="mt-4 text-sm leading-relaxed text-muted">
+                    {service.description}
+                  </p>
+                </SpotlightCard>
+              </FadeIn>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul>
-        {services.map((service, index) => (
-          <li key={service.id} className="group border-t border-border">
-            <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 py-6 md:grid-cols-[4rem_minmax(0,1fr)_3rem] md:gap-6 md:py-8">
-              <span className="font-mono text-[10px] text-accent">{String(index + 1).padStart(2, '0')}</span>
-              <div>
-                <h3 className="font-display text-[clamp(2.5rem,7.5vw,7.5rem)] uppercase leading-[0.86] transition-colors duration-300 group-hover:text-accent">
-                  {service.title}
-                </h3>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted md:mt-4 md:max-h-0 md:overflow-hidden md:opacity-0 md:transition-[max-height,opacity] md:duration-500 md:group-hover:max-h-24 md:group-hover:opacity-100">
-                  {service.description}
-                </p>
-              </div>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="size-6 justify-self-end transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent md:size-8"
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }

@@ -9,6 +9,7 @@ export default function useCursor() {
   const ringX = useSpring(dotX, ringSpring)
   const ringY = useSpring(dotY, ringSpring)
   const [isEnabled, setIsEnabled] = useState(false)
+  const [isHidden, setIsHidden] = useState(false)
   const [variant, setVariant] = useState('default')
 
   useEffect(() => {
@@ -25,20 +26,33 @@ export default function useCursor() {
 
     const handlePointerOver = (event) => {
       if (!(event.target instanceof Element)) return
-      if (event.target.closest('a, button')) setVariant('interactive')
-      else if (event.target.closest('[data-cursor="view"]')) setVariant('view')
+      if (event.target.closest('.leaflet-container, input, textarea, select')) {
+        setIsHidden(true)
+        return
+      }
+      setIsHidden(false)
+
+      if (event.target.closest('[data-cursor="view"]')) setVariant('view')
+      else if (event.target.closest('a, button, [role="button"]')) setVariant('interactive')
       else setVariant('default')
     }
 
+    const handleMouseLeave = () => setIsHidden(true)
+    const handleMouseEnter = () => setIsHidden(false)
+
     window.addEventListener('pointermove', handlePointerMove, { passive: true })
     document.addEventListener('pointerover', handlePointerOver)
+    document.documentElement.addEventListener('mouseleave', handleMouseLeave)
+    document.documentElement.addEventListener('mouseenter', handleMouseEnter)
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove)
       document.removeEventListener('pointerover', handlePointerOver)
+      document.documentElement.removeEventListener('mouseleave', handleMouseLeave)
+      document.documentElement.removeEventListener('mouseenter', handleMouseEnter)
       document.documentElement.classList.remove('has-custom-cursor')
     }
   }, [dotX, dotY])
 
-  return { isEnabled, variant, dotX, dotY, ringX, ringY }
+  return { isEnabled: isEnabled && !isHidden, variant, dotX, dotY, ringX, ringY }
 }

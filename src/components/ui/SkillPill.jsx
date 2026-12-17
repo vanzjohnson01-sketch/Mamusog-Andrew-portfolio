@@ -8,12 +8,16 @@ export default function SkillPill({ label, delay = 0 }) {
 
   return (
     <motion.span
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 12, scale: 0.96 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={viewportOnce}
-      whileHover={{ y: -3, transition: { duration: 0.3 } }}
-      transition={{ duration: shouldReduceMotion ? 0 : 0.7, delay: shouldReduceMotion ? 0 : delay, ease: easeOutExpo }}
-      className="inline-flex cursor-default border border-border bg-background/40 px-4 py-2 font-mono text-xs text-foreground/80 shadow-sm backdrop-blur-sm transition-colors duration-300 hover:border-accent hover:text-foreground"
+      whileHover={{ y: -2, scale: 1.03, transition: { duration: 0.2 } }}
+      transition={{
+        duration: shouldReduceMotion ? 0 : 0.55,
+        delay: shouldReduceMotion ? 0 : delay,
+        ease: easeOutExpo,
+      }}
+      className="inline-flex cursor-default items-center rounded-full border border-border bg-surface-elevated/80 px-4 py-1.5 font-mono text-[11px] text-foreground/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300 hover:border-accent/60 hover:bg-accent/10 hover:text-foreground"
     >
       {label}
     </motion.span>

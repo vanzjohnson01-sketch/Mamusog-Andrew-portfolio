@@ -3,7 +3,11 @@
 import Image from 'next/image'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ImageOff, Minus, Plus, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ChevronLeft, ChevronRight, ImageOff, Minus, Plus, RotateCcw, X } from 'lucide-react'
+import { useLenisInstance } from '@/components/layout/Providers'
+import { easeOutExpo } from '@/lib/animations'
+import { cn } from '@/lib/utils'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 4
@@ -11,17 +15,27 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const getDistance = (first, second) => Math.hypot(first.x - second.x, first.y - second.y)
 
 export default function ImageLightbox({ images, activeIndex, isOpen, onClose, onChange }) {
+  const [mounted, setMounted] = useState(false)
   const [zoom, setZoom] = useState(MIN_ZOOM)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
   const [hasFailed, setHasFailed] = useState(false)
+  const [isLoaded, setIsLoaded] = useState(false)
+
   const closeButtonRef = useRef(null)
   const stageRef = useRef(null)
   const triggerRef = useRef(null)
   const pointersRef = useRef(new Map())
   const pointerStartRef = useRef(null)
   const pinchStartRef = useRef(null)
-  const currentImage = images[activeIndex]
+  const lenis = useLenisInstance()
+
+  const safeIndex = clamp(activeIndex, 0, Math.max(0, images.length - 1))
+  const currentImage = images[safeIndex]
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const updateZoom = useCallback((nextZoom) => {
     const boundedZoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM)
@@ -32,27 +46,45 @@ export default function ImageLightbox({ images, activeIndex, isOpen, onClose, on
   const changeImage = useCallback(
     (direction) => {
       if (images.length < 2) return
-      onChange((activeIndex + direction + images.length) % images.length)
+      const next = (safeIndex + direction + images.length) % images.length
+      onChange?.(next)
       updateZoom(MIN_ZOOM)
       setHasFailed(false)
+      setIsLoaded(false)
     },
-    [activeIndex, images.length, onChange, updateZoom],
+    [images.length, onChange, safeIndex, updateZoom],
+  )
+
+  const jumpToImage = useCallback(
+    (index) => {
+      if (index === safeIndex) return
+      onChange?.(index)
+      updateZoom(MIN_ZOOM)
+      setHasFailed(false)
+      setIsLoaded(false)
+    },
+    [onChange, safeIndex, updateZoom],
   )
 
   const close = useCallback(() => {
-    onClose()
+    onClose?.()
     requestAnimationFrame(() => triggerRef.current?.focus())
   }, [onClose])
 
   useEffect(() => {
-    if (!isOpen) return undefined
+    if (!isOpen) {
+      lenis?.start()
+      return undefined
+    }
 
     setZoom(MIN_ZOOM)
     setOffset({ x: 0, y: 0 })
     setIsDragging(false)
     pointersRef.current.clear()
     triggerRef.current = document.activeElement
-    closeButtonRef.current?.focus()
+    requestAnimationFrame(() => closeButtonRef.current?.focus())
+
+    lenis?.stop()
     const previousOverflow = document.body.style.overflow
     const previousPaddingRight = document.body.style.paddingRight
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
@@ -62,12 +94,14 @@ export default function ImageLightbox({ images, activeIndex, isOpen, onClose, on
     return () => {
       document.body.style.overflow = previousOverflow
       document.body.style.paddingRight = previousPaddingRight
+      lenis?.start()
     }
-  }, [isOpen])
+  }, [isOpen, lenis])
 
   useEffect(() => {
     setHasFailed(false)
-  }, [activeIndex])
+    setIsLoaded(false)
+  }, [safeIndex])
 
   const handleKeyDown = (event) => {
     if (event.key === 'Escape') {
@@ -145,7 +179,7 @@ export default function ImageLightbox({ images, activeIndex, isOpen, onClose, on
     if (pointersRef.current.size < 2) pinchStartRef.current = null
     setIsDragging(false)
 
-    if (!wasPinching && start && zoom === MIN_ZOOM && Math.abs(event.clientX - start.x) > 64) {
+    if (!wasPinching && start && zoom === MIN_ZOOM && Math.abs(event.clientX - start.x) > 56) {
       changeImage(event.clientX < start.x ? 1 : -1)
     }
 
@@ -157,130 +191,205 @@ export default function ImageLightbox({ images, activeIndex, isOpen, onClose, on
     }
   }
 
-  if (!isOpen || !currentImage) return null
+  if (!mounted) return null
 
   return createPortal(
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Fullscreen image preview"
-      tabIndex={-1}
-      onClick={close}
-      onKeyDown={handleKeyDown}
-      className="fixed inset-0 z-[100] flex flex-col bg-black/95 text-white outline-none backdrop-blur-md"
-    >
-      <div className="flex items-center justify-between gap-4 px-4 py-4 sm:px-8">
-        <p className="min-w-0 truncate font-mono text-xs uppercase tracking-[0.18em] text-white/70">
-          {currentImage.alt} <span className="ml-2">{activeIndex + 1} / {images.length}</span>
-        </p>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            aria-label="Zoom out"
-            onClick={(event) => {
-              event.stopPropagation()
-              updateZoom(zoom - 0.5)
-            }}
-            disabled={zoom <= MIN_ZOOM}
-            className="rounded-full border border-white/20 p-2 transition hover:bg-white/10 disabled:opacity-40"
-          >
-            <Minus aria-hidden="true" className="size-5" />
-          </button>
-          <span className="w-12 text-center font-mono text-xs">{Math.round(zoom * 100)}%</span>
-          <button
-            type="button"
-            aria-label="Zoom in"
-            onClick={(event) => {
-              event.stopPropagation()
-              updateZoom(zoom + 0.5)
-            }}
-            disabled={zoom >= MAX_ZOOM}
-            className="rounded-full border border-white/20 p-2 transition hover:bg-white/10 disabled:opacity-40"
-          >
-            <Plus aria-hidden="true" className="size-5" />
-          </button>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            aria-label="Close fullscreen preview"
-            onClick={(event) => {
-              event.stopPropagation()
-              close()
-            }}
-            className="ml-2 rounded-full border border-white/20 p-2 transition hover:bg-white/10"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </button>
-        </div>
-      </div>
+    <AnimatePresence>
+      {isOpen && currentImage && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Fullscreen image preview"
+          tabIndex={-1}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.28, ease: easeOutExpo }}
+          onClick={close}
+          onKeyDown={handleKeyDown}
+          data-lenis-prevent
+          className="fixed inset-0 z-[120] flex flex-col bg-black/94 text-foreground outline-none backdrop-blur-2xl"
+        >
+          {/* Top toolbar */}
+          <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3.5 sm:px-8">
+            <div className="min-w-0">
+              <p className="truncate font-mono text-xs uppercase tracking-[0.18em] text-foreground/90">
+                {currentImage.caption || currentImage.alt}
+              </p>
+              <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.22em] text-muted">
+                {safeIndex + 1} / {images.length} · Scroll or double-click to zoom · Swipe or arrows to browse
+              </p>
+            </div>
 
-      <div
-        ref={stageRef}
-        onClick={(event) => event.stopPropagation()}
-        onWheel={(event) => {
-          event.preventDefault()
-          updateZoom(zoom * Math.exp(-event.deltaY * 0.002))
-        }}
-        onDoubleClick={() => updateZoom(zoom > MIN_ZOOM ? MIN_ZOOM : 2)}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        className={`relative flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden ${zoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'}`}
-      >
-        {hasFailed ? (
-          <div className="flex flex-col items-center gap-4 text-center text-white/60">
-            <ImageOff aria-hidden="true" className="size-10" />
-            <p className="font-mono text-xs uppercase tracking-[0.2em]">Image unavailable</p>
+            <div className="flex shrink-0 items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                aria-label="Zoom out"
+                onClick={() => updateZoom(zoom - 0.5)}
+                disabled={zoom <= MIN_ZOOM}
+                className="flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/5 transition hover:border-white/30 hover:bg-white/10 disabled:opacity-35"
+              >
+                <Minus aria-hidden="true" className="size-4" />
+              </button>
+              <span className="w-12 text-center font-mono text-[11px] tabular-nums text-foreground/85">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                aria-label="Zoom in"
+                onClick={() => updateZoom(zoom + 0.5)}
+                disabled={zoom >= MAX_ZOOM}
+                className="flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/5 transition hover:border-white/30 hover:bg-white/10 disabled:opacity-35"
+              >
+                <Plus aria-hidden="true" className="size-4" />
+              </button>
+              {zoom > MIN_ZOOM && (
+                <button
+                  type="button"
+                  aria-label="Reset zoom"
+                  onClick={() => updateZoom(MIN_ZOOM)}
+                  className="flex size-9 items-center justify-center rounded-full border border-white/15 bg-white/5 transition hover:border-white/30 hover:bg-white/10"
+                >
+                  <RotateCcw aria-hidden="true" className="size-3.5" />
+                </button>
+              )}
+              <button
+                ref={closeButtonRef}
+                type="button"
+                aria-label="Close fullscreen preview"
+                onClick={close}
+                className="ml-2 flex size-9 items-center justify-center rounded-full border border-white/20 bg-white/10 transition hover:border-accent hover:bg-accent hover:text-white"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </div>
           </div>
-        ) : (
+
+          {/* Interactive viewport stage */}
           <div
-            className="relative h-full w-full transition-transform duration-200 ease-out"
-            style={{
-              transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${zoom})`,
-              transitionDuration: isDragging ? '0ms' : undefined,
+            ref={stageRef}
+            onClick={(event) => event.stopPropagation()}
+            onWheel={(event) => {
+              event.preventDefault()
+              updateZoom(zoom * Math.exp(-event.deltaY * 0.002))
             }}
+            onDoubleClick={() => updateZoom(zoom > MIN_ZOOM ? MIN_ZOOM : 2.2)}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className={cn(
+              'relative flex min-h-0 flex-1 touch-none items-center justify-center overflow-hidden p-4 sm:p-8',
+              zoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in',
+            )}
           >
-            <Image
-              src={currentImage.src}
-              alt={currentImage.alt}
-              fill
-              sizes="100vw"
-              onError={() => setHasFailed(true)}
-              className="pointer-events-none select-none object-contain"
-              draggable={false}
-            />
-          </div>
-        )}
-      </div>
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous image"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    changeImage(-1)
+                  }}
+                  className="absolute left-3 top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition hover:scale-105 hover:border-accent hover:bg-accent/90 sm:left-6"
+                >
+                  <ChevronLeft aria-hidden="true" className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next image"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    changeImage(1)
+                  }}
+                  className="absolute right-3 top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur-md transition hover:scale-105 hover:border-accent hover:bg-accent/90 sm:right-6"
+                >
+                  <ChevronRight aria-hidden="true" className="size-5" />
+                </button>
+              </>
+            )}
 
-      {images.length > 1 && (
-        <div className="flex justify-center gap-3 px-4 py-4">
-          <button
-            type="button"
-            aria-label="Previous image"
-            onClick={(event) => {
-              event.stopPropagation()
-              changeImage(-1)
-            }}
-            className="rounded-full border border-white/20 px-4 py-2 font-mono text-xs uppercase tracking-widest transition hover:bg-white/10"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            aria-label="Next image"
-            onClick={(event) => {
-              event.stopPropagation()
-              changeImage(1)
-            }}
-            className="rounded-full border border-white/20 px-4 py-2 font-mono text-xs uppercase tracking-widest transition hover:bg-white/10"
-          >
-            Next
-          </button>
-        </div>
+            {hasFailed ? (
+              <div className="flex flex-col items-center gap-4 text-center text-white/60">
+                <ImageOff aria-hidden="true" className="size-10" />
+                <p className="font-mono text-xs uppercase tracking-[0.2em]">Image unavailable</p>
+              </div>
+            ) : (
+              <motion.div
+                key={typeof currentImage.src === 'string' ? currentImage.src : currentImage.alt}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.3, ease: easeOutExpo }}
+                className="relative h-full w-full"
+              >
+                {!isLoaded && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <div className="size-8 animate-spin rounded-full border-2 border-white/20 border-t-accent" />
+                  </div>
+                )}
+                <div
+                  className="relative h-full w-full transition-transform duration-200 ease-out"
+                  style={{
+                    transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${zoom})`,
+                    transitionDuration: isDragging ? '0ms' : undefined,
+                  }}
+                >
+                  <Image
+                    src={currentImage.src}
+                    alt={currentImage.alt}
+                    fill
+                    sizes="100vw"
+                    onLoad={() => setIsLoaded(true)}
+                    onError={() => setHasFailed(true)}
+                    className={cn(
+                      'pointer-events-none select-none object-contain transition-opacity duration-300',
+                      isLoaded ? 'opacity-100' : 'opacity-0',
+                    )}
+                    draggable={false}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </div>
+
+          {/* Thumbnail filmstrip */}
+          {images.length > 1 && (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center justify-center gap-2 overflow-x-auto border-t border-white/10 px-4 py-3"
+            >
+              {images.map((item, index) => {
+                const isActive = index === safeIndex
+                return (
+                  <button
+                    key={`${item.alt}-${index}`}
+                    type="button"
+                    aria-label={`View image ${index + 1}: ${item.alt}`}
+                    aria-current={isActive ? 'true' : undefined}
+                    onClick={() => jumpToImage(index)}
+                    className={cn(
+                      'relative h-12 w-20 shrink-0 overflow-hidden rounded-lg border transition-all duration-300',
+                      isActive
+                        ? 'scale-105 border-accent ring-2 ring-accent/40'
+                        : 'border-white/15 opacity-55 hover:opacity-100',
+                    )}
+                  >
+                    <Image
+                      src={item.src}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </motion.div>
       )}
-    </div>,
+    </AnimatePresence>,
     document.body,
   )
 }

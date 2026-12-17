@@ -1,18 +1,23 @@
 @import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
 @import '../styles/animations.css';
 @import '../styles/cursor.css';
 
 @theme inline {
-  --color-background: #080808;
-  --color-surface: #0e0e0e;
-  --color-foreground: #f1eee5;
-  --color-muted: #888782;
-  --color-accent: #cf2418;
-  --color-border: rgba(241, 238, 229, 0.1);
-  --color-hover: rgba(241, 238, 229, 0.04);
+  --color-background: #060608;
+  --color-surface: #0c0c10;
+  --color-surface-elevated: #121218;
+  --color-foreground: #f4f2ec;
+  --color-muted: #93928d;
+  --color-subtle: #64635f;
+  --color-accent: #e12720;
+  --color-accent-soft: rgba(225, 39, 32, 0.14);
+  --color-border: rgba(244, 242, 236, 0.09);
+  --color-border-strong: rgba(244, 242, 236, 0.18);
+  --color-hover: rgba(244, 242, 236, 0.045);
   --font-display: var(--font-bebas), 'Bebas Neue', Impact, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -21,6 +26,15 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     color-scheme: dark;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    overflow-x: clip;
   }
 
   ::selection {
@@ -30,6 +44,109 @@
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
+    outline-offset: 3px;
+    border-radius: 6px;
   }
+}
+
+/* Premium surface utility classes */
+.glass-panel {
+  background: linear-gradient(180deg, rgba(18, 18, 24, 0.82) 0%, rgba(12, 12, 16, 0.72) 100%);
+  border: 1px solid var(--color-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.hairline-card {
+  background: linear-gradient(180deg, rgba(18, 18, 24, 0.65) 0%, rgba(10, 10, 14, 0.55) 100%);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, rgba(244, 242, 236, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Custom Leaflet dark luxury overrides */
+.leaflet-container {
+  background: #09090d !important;
+  font-family: var(--font-sans) !important;
+  color: var(--color-foreground) !important;
+  outline: none !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(6, 6, 8, 0.72) !important;
+  color: rgba(244, 242, 236, 0.5) !important;
+  backdrop-filter: blur(10px);
+  font-size: 10px !important;
+  padding: 2px 8px !important;
+  border-top-left-radius: 8px;
+}
+
+.leaflet-control-attribution a {
+  color: rgba(244, 242, 236, 0.72) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(12, 12, 16, 0.94) !important;
+  color: #f4f2ec !important;
+  border: 1px solid rgba(244, 242, 236, 0.14) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.85) !important;
+  backdrop-filter: blur(16px);
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  width: 240px !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(12, 12, 16, 0.94) !important;
+  border: 1px solid rgba(244, 242, 236, 0.12) !important;
+}
+
+.leaflet-popup-close-button {
+  color: rgba(244, 242, 236, 0.65) !important;
+  top: 8px !important;
+  right: 8px !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 9999px !important;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.leaflet-popup-close-button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f4f2ec !important;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060608;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(244, 242, 236, 0.16);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(225, 39, 32, 0.65);
 }

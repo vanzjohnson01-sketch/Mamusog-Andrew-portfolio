@@ -1,5 +1,7 @@
 export const navigationItems = [
-  { id: 'about', label: 'ABOUT', href: '#about' },
-  { id: 'work', label: 'WORK', href: '#work' },
-  { id: 'contact', label: 'CONTACT', href: '#contact' },
+  { id: 'about', label: 'About', href: '/#about', matchPath: '/' },
+  { id: 'experience', label: 'Experience', href: '/#experience', matchPath: '/' },
+  { id: 'work', label: 'Projects', href: '/projects', matchPath: '/projects', homeSectionId: 'work' },
+  { id: 'tour', label: 'Tour GPS', href: '/tour', matchPath: '/tour', homeSectionId: 'tour-tracker' },
+  { id: 'contact', label: 'Contact', href: '/#contact', matchPath: '/' },
 ]

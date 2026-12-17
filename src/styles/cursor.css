@@ -1,6 +1,14 @@
 @media (hover: hover) and (pointer: fine) {
   html.has-custom-cursor,
-  html.has-custom-cursor *:not(input):not(textarea) {
+  html.has-custom-cursor *:not(input):not(textarea):not(select):not(.leaflet-container):not(.leaflet-container *) {
     cursor: none;
+  }
+
+  html.has-custom-cursor .leaflet-container {
+    cursor: grab;
+  }
+
+  html.has-custom-cursor .leaflet-container:active {
+    cursor: grabbing;
   }
 }

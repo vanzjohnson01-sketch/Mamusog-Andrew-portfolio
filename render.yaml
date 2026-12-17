@@ -1,5 +1,17 @@
 services:
-  - type: static
+  - type: web
     name: lizandro-mamusog-portfolio
-    buildCommand: npm run build
+    runtime: static
+    branch: main
+    buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
